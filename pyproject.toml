@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rcy-hardware"
+name = "akai-tools"
 version = "1.0.0"
 description = "MIDI tools for the Akai S2800, the MPC2000XL and the EP-133: sample transfer and SysEx parameter access"
 readme = "README.md"
@@ -51,9 +51,9 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/abrilstudios/rcy"
-Repository = "https://github.com/abrilstudios/rcy"
-Issues = "https://github.com/abrilstudios/rcy/issues"
+Homepage = "https://github.com/abrilstudios/akai-tools"
+Repository = "https://github.com/abrilstudios/akai-tools"
+Issues = "https://github.com/abrilstudios/akai-tools/issues"
 
 [project.scripts]
 rcy-s2800 = "s2800.cli:main"

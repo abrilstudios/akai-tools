@@ -1,8 +1,9 @@
-# rcy hardware tools
+# akai-tools
 
-MIDI tools for samplers, as one Python package managed with `uv`. They are
-independent of the kit programs in the repository root: they send WAV files
-and parameters to a device, whatever produced the files.
+MIDI tools for samplers, as one Python package managed with `uv`. They send
+WAV files and parameters to a device, whatever produced the files. Kits cut by
+rcy (`abrilstudios/rcy`) are the usual input; these tools lived in rcy's
+`hardware/` folder until they moved here with their history.
 
 | Device | Module | Documentation |
 |---|---|---|
@@ -13,7 +14,7 @@ and parameters to a device, whatever produced the files.
 
 ## Commands
 
-From the repository root, with `just`:
+With `just`:
 
 ```
 just s2800-agent param ZPLAY1      # look up a parameter in the SysEx specification, offline
@@ -23,19 +24,19 @@ just mpc upload kick.wav           # send a sample to an MPC2000XL
 just controller 3                  # web controller for S2800 program 3
 ```
 
-Without `just`, the same programs are `uv run --project hardware rcy-s2800-agent`,
-`rcy-s2800` and `rcy-mpc`, or the wrappers in `hardware/tools/bin`.
+Without `just`, the same programs are `uv run rcy-s2800-agent`,
+`rcy-s2800` and `rcy-mpc`, or the wrappers in `tools/bin`.
 
 Device access needs the `hardware` extra, which installs `python-rtmidi`:
 
 ```
-uv sync --project hardware --extra hardware
+uv sync --extra hardware
 ```
 
 ## Tests
 
 ```
-cd hardware && uv run --with pytest pytest -m s2800
+uv run --with pytest pytest -m s2800
 ```
 
 Every test here needs its device connected, so a plain `pytest` run selects
