@@ -236,7 +236,7 @@ class S2800:
 
         Args:
             pcm_data: 16-bit signed PCM bytes (little-endian, mono).
-                      Will be converted to unsigned offset binary.
+                      Converted to unsigned offset binary when packed for SDS.
             sample_rate: Sample rate in Hz
             name: Sample name (max 12 chars)
             original_pitch: MIDI note number for the sample's natural pitch (default 60=C3)
@@ -245,13 +245,6 @@ class S2800:
         Returns:
             Index of the newly created sample
         """
-        import numpy as np
-
-        # Convert signed PCM to unsigned offset binary (S2800 format)
-        samples = np.frombuffer(pcm_data, dtype=np.int16).copy()
-        samples = (samples.astype(np.int32) + 32768).astype(np.uint16).view(np.int16)
-        unsigned_pcm = samples.tobytes()
-
         sample_count = len(pcm_data) // 2
         existing = self.list_samples()
         sample_number = len(existing)
@@ -276,7 +269,9 @@ class S2800:
         self._wait_for_sdata_response()
 
         # Send SDS data packets
-        sds_data = pack_16bit_to_sds(unsigned_pcm)
+        # pack_16bit_to_sds converts signed PCM to the offset binary that SDS carries.
+        # Converting here as well undoes it, and the sample arrives with its top bit flipped.
+        sds_data = pack_16bit_to_sds(pcm_data)
         total_packets = (len(sds_data) + SDS_PACKET_DATA_BYTES - 1) // SDS_PACKET_DATA_BYTES
 
         for pkt_num in range(total_packets):

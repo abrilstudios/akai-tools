@@ -134,8 +134,8 @@ def build_program_header(name: str, num_keygroups: int = 1,
     # Stereo level at offset 23
     header[0x17] = 99
 
-    # Pan at offset 24 (0 = center, stored as unsigned: 50 = center)
-    header[0x18] = 50
+    # Pan at offset 24 (PANPOS, signed -50..+50: 0 = center)
+    header[0x18] = 0
 
     # Program loudness at offset 25
     header[0x19] = 99
@@ -203,8 +203,9 @@ def build_keygroup(low_note: int, high_note: int, sample_name: str,
     # Filter frequency at offset 7 (99 = fully open)
     header[0x07] = 99
 
-    # Filter key follow at offset 8
-    header[0x08] = 12
+    # Filter key follow at offset 8 (K_FREQ). 0: the filter does not close on lower keys,
+    # which is what a drum or break program wants; 12 took 28 dB off the top of a sample two octaves down.
+    header[0x08] = 0
 
     # Envelope 1 (amplitude) -- simple preset
     header[0x0C] = 0    # Attack: instant
