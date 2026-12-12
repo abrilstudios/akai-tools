@@ -24,6 +24,7 @@ from s2800.protocol import (
     FUNC_DELP,
     FUNC_S3K_PDATA, FUNC_S3K_KDATA,
     FUNC_S3K_RPDATA, FUNC_S3K_RKDATA,
+    FUNC_S3K_RSDATA, FUNC_WRITE_SAMPLE_HDR,
     FUNC_DELS,
     FUNC_REPLY,
     REPLY_OK,
@@ -655,6 +656,41 @@ class S2800:
         return None
 
     # --- MIDI playback ---
+
+    def read_sample_header(self, sample_number: int = 0) -> bytes | None:
+        """Read back a sample header from the device.
+
+        Uses S3000 extended code (0x2B) with offset/count format:
+            F0 47 cc 2B 48 [ss SS] 00 [oo oo] [nn nn] F7
+
+        Args:
+            sample_number: Sample index (0-based)
+
+        Returns:
+            Raw (nibble-decoded) 192-byte sample header, or None on timeout.
+        """
+        data = bytes([
+            sample_number & 0x7F,         # ss
+            (sample_number >> 7) & 0x7F,  # SS
+            0x00,                          # reserved
+            0x00, 0x00,                    # offset = 0
+            192 & 0x7F,                   # count low (0x40)
+            (192 >> 7) & 0x7F,            # count high (0x01)
+        ])
+        self._send(FUNC_S3K_RSDATA, data)
+
+        result = self._recv(timeout=5.0)
+        if result is None:
+            return None
+
+        function, payload = result
+        if function == FUNC_WRITE_SAMPLE_HDR:
+            # S3000 response (0x2C): [ss, SS, 0x00, oo_lo, oo_hi, nn_lo, nn_hi, nibbled...]
+            return nibble_decode(payload[7:])
+        if function == FUNC_REPLY:
+            code = payload[0] if len(payload) > 0 else 0
+            logger.warning("RSDATA reply code=%d", code)
+        return None
 
     def play_note(self, note: int, velocity: int = 100,
                   duration: float = 0.3, channel: int = 0):
